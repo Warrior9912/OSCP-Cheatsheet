@@ -9,7 +9,7 @@ One file per phase: open the one you need, use its contents list to jump.
 | 2 | [Web recon](02-web-recon.md) | Fingerprinting, SPA vs MPA, client-side secrets, verbose errors |
 | 3 | [Web fuzzing](03-web-fuzzing.md) | Paths, files, backups, vhosts, IDs, hidden parameters |
 | 4 | [Source and file leaks](04-source-leaks.md) | Exposed `.git`, `.DS_Store`, editor leftovers, `phpinfo()` |
-| 5 | [Web exploitation](05-web-exploitation.md) | Public exploits, path traversal, brute force, IP bypass, file upload |
+| 5 | [Web exploitation](05-web-exploitation.md) | Public exploits, path traversal, brute force, IP bypass, file upload, reverse shell |
 | 6 | [Loot and credentials](06-loot.md) | What to note, password reuse, downloaded files, SQLite |
 | 7 | [Gotchas that already got me](07-gotchas.md) | Mistakes I made once and don't want to repeat |
 

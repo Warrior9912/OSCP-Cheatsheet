@@ -38,6 +38,20 @@ Every new credential → list **every** place that takes a login and try it ther
 
 Login worked? Look at the response **status and headers**, not just the page: `302` + `Set-Cookie` = in. Send that cookie back with `Cookie:`.
 
+Testing a user/pass with curl:
+
+```bash
+curl -s $URL/login | grep -iE '<form|<input'    # 1. read the form: action = where to POST, name= = field names
+curl -si $URL/ACTION -d 'user=WRONG&pass=WRONG' # 2. baseline: what a failed login looks like (status, size, message)
+curl -si $URL/ACTION -d 'user=USER&pass=PASS'   # 3. real try (-d = POST form). Different from baseline? 302 + Set-Cookie = in
+curl -si $URL/api/login -H 'Content-Type: application/json' -d '{"user":"USER","pass":"PASS"}'   # JSON login
+curl -s -c jar.txt $URL/ACTION -d 'user=USER&pass=PASS'   # log in and SAVE the session cookie...
+curl -s -b jar.txt $URL/panel                             # ...then use it on private pages
+curl -si -u 'USER:PASS' $URL/admin              # HTTP Basic auth (browser popup): 200 = in, 401 = wrong
+```
+
+Field names and the URL come from the `<form>`, never guess them: the page with the form and the `action` that receives the POST are often different files.
+
 ## Downloaded files
 
 **`file` it first** (a saved 404 page named `.zip` is still HTML).

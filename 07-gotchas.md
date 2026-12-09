@@ -3,6 +3,7 @@
 [← Index](README.md)
 
 - [HTTP and curl](#http-and-curl)
+- [Shell and quoting](#shell-and-quoting)
 - [Fuzzing](#fuzzing)
 - [Exploits and loot](#exploits-and-loot)
 
@@ -26,6 +27,18 @@
 - **Hidden inputs are mine.** `type="hidden"` only hides it from the screen; I send it, so I can change it.
 - **APIs talk.** Read each error (405 → `Allow`, 415 → Content-Type, 422 → missing field) and fix one thing at a time.
 - **Binary in the terminal.** `curl --output -` on a binary "works" by luck; save it with `-o`, then `file` + `strings`.
+- **`-i` + `-o` saves the headers inside the file.** Downloading something to analyse? Drop `-i`.
+- **`enctype` is a `<form>` attribute, not a header.** `-F` already sends `multipart/form-data`.
+- **`-F 'x=@file'` reads MY disk.** `curl: (26)` = that file isn't in my current folder (`ls -la`).
+
+## Shell and quoting
+
+- **Who's talking?** No `HTTP/1.x` line = the request never left my box. `zsh: ...` = my shell; `curl: (N)` = curl; `bash: php: command not found` in the body = the target.
+- **`<` and `>` are shell orders, not text.** `echo <html>...` → `zsh: parse error`. Multi-line payload → heredoc with `<<'EOF'`.
+- **A quote closes at the next quote of the same type**, whatever is in between. The outer quote type can't appear inside.
+- **Inside `"..."` my shell still touches `$`, `` ` `` and `!`.** `"$sock"` is sent empty; `!` gives `event not found`. Use `'...'` or escape: `\$`.
+- **A `'` inside `'...'`** is written `'\''`. Payload with both quote types → `--data-urlencode 'cmd@file'`.
+- **Copy passwords character by character.** A missing `!` at the end = "wrong password" (and `!` is the one the shell eats).
 
 ## Fuzzing
 
@@ -58,6 +71,10 @@
 - **SQLite ≠ MySQL.** A `.db` file opens with `sqlite3 file.db` (no server, no user); `mysql` talks to a server on 3306.
 - **A secret "fixed" in history may still be live elsewhere.** Check the *current* version of every file too.
 - **Creds reuse before brute force.** A password + the name of who wrote that file = first login to try.
+- **Read the app before fuzzing.** Debug modes, includes and comments name the file worth fuzzing; backup-fuzzing random files burns time.
+- **Check the filename I request.** Asked for my test file instead of the webshell and thought the technique failed.
+- **A reverse shell is a command, not a file.** Send it as `cmd=`; uploading it only stores text.
+- **The web runs PHP ≠ `php` exists.** `which` before picking a payload; the error itself (`bash: ...`) says which shell is there.
 - **Upload ≠ execute.** An accepted file in a storage folder is just text. Find where it lands and whether that folder runs code.
 - **Files named in a `.map` / `.DS_Store` are siblings**, not sub-folders: `app.js.map`, not `app.js/map`.
 - **Secret scanners miss human passwords.** Read the diffs too.
